@@ -40,34 +40,80 @@
         var Fplay = function (Pfile) {
           let oAudio = $('<audio autoplay id="idFX"> <source src="' + Pfile + '"></audio>')
           $('body').append(oAudio)
+
+          setTimeout(function () {
+            oAudio.remove()
+          }, 5000)
         };
 
+
         let FplayZIK = function () {
-          let oAudio = $('<audio autoplay loop id="idZIK"><source src="zikFond.mp3"></audio>')
-          $('body').append(oAudio)
-          $('#idBTzik').remove()
-          let oBT = $('<button id="idBTzik">Pause</button>')
-          $('body').prepend(oBT)
-          oBT.on('click', FpauseZIK)
+
+          // Vérifier si la musique existe déjà
+          let audio = document.getElementById("idZIK")
+
+          // Créer la musique uniquement si elle n'existe pas
+          if (!audio) {
+            let oAudio = $('<audio loop id="idZIK"><source src="zikFond.mp3" type="audio/mpeg"></audio>')
+            $('body').append(oAudio)
+            audio = document.getElementById("idZIK")
+            audio.play()
+          }
+
+          // Créer le bouton s'il n'existe pas
+          if ($('#idBTzik').length === 0) {
+            let oBT = $('<button type="button" id="idBTzik">Pause</button>')
+
+            oBT.css({
+              position: 'fixed',
+              top: '10px',
+              left: '10px',
+              zIndex: 10001,
+              padding: '8px 14px',
+              cursor: 'pointer'
+            })
+
+            $('body').append(oBT)
+          }
+
+          $('#idBTzik').off('click').on('click', FpauseZIK)
         }
 
         let FpauseZIK = function () {
+
           let audio = document.getElementById("idZIK")
-          if (audio) {audio.pause()}
+
+          if (audio) {
+            audio.pause()
+          }
+
           $("#idBTzik").text("Continue")
           $("#idBTzik").off("click").on("click", FcontinueZIK)
         }
 
         let FcontinueZIK = function () {
+
           let audio = document.getElementById("idZIK")
-          if (audio) {audio.play()}
+
+          if (audio) {
+            audio.play()
+          }
+
           $("#idBTzik").text("Pause")
           $("#idBTzik").off("click").on("click", FpauseZIK)
         }
 
         let FstopZIK = function () {
+
+          let audio = document.getElementById("idZIK")
+
+          if (audio) {
+            audio.pause()
+            audio.currentTime = 0
+            audio.remove()
+          }
+
           $("#idBTzik").remove()
-          $("#idZIK").remove()
         }
 
         // Debut de Fscene3.
