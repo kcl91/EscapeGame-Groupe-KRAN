@@ -6,767 +6,817 @@
   <meta charset="utf-8" />
   <link rel="stylesheet" href="https://unpkg.com/bootstrap/dist/css/bootstrap.min.css">
 
-  <!-- JQuery téléchargement -->
   <script src="https://unpkg.com/jquery/dist/jquery.min.js"></script>
   <script src="https://unpkg.com/jquery-ui/dist/jquery-ui.min.js"></script>
 
-  <!-- adapter le thème choisir : -->
   <link rel="stylesheet" href="https://unpkg.com/jquery-ui/dist/themes/dark-hive/jquery-ui.min.css">
-
-  <!-- ajouter balise de style -->
   <link rel="stylesheet" href="style.css">
 
-  <link rel="preload" href="son1.mp3" as="audio" type="audio/mpeg" fetchpriority="high">
-  <link rel="preload" href="zikFond.mp3" as="audio" type="audio/mpeg" fetchpriority="high">
-  <link rel="preload" href="fond1.jpg" as="image" type="image/jpeg">
+  <link rel="preload" href="vent.mp3" as="audio" type="audio/mpeg">
+  <link rel="preload" href="zikFond.mp3" as="audio" type="audio/mpeg">
 </head>
 
 <body>
   <script>
-    $(document).ready(
-      function () {
+    $(document).ready(function () {
 
-        let jsWidth = 500
+      let jsWidth = 500
 
-        // écrire le JQuery ici
-        console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
+      console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
 
-        // Fstop
-        var Fstop = function () {
-          $('#idFX').remove()
-        } //fin Fstop
+      // Fstop
+      var Fstop = function () {
+        $('#idFX').remove()
+      }
 
-        // Fplay
-        var Fplay = function (Pfile) {
-          let oAudio = $('<audio autoplay id="idFX"> <source src="' + Pfile + '"></audio>')
+      // Fplay
+      var Fplay = function (Pfile) {
+        Fstop()
+        let oAudio = $('<audio autoplay preload="auto" id="idFX"><source src="' + Pfile + '" type="audio/mpeg"></audio>')
+        $('body').append(oAudio)
+      }
+
+      // Musique de fond
+      let FplayZIK = function () {
+        if (!document.getElementById("idZIK")) {
+          let oAudio = $('<audio autoplay loop id="idZIK"><source src="zikFond.mp3" type="audio/mpeg"></audio>')
           $('body').append(oAudio)
-
-          setTimeout(function () {
-            oAudio.remove()
-          }, 5000)
-        };
-
-
-        let FplayZIK = function () {
-
-          // Vérifier si la musique existe déjà
-          let audio = document.getElementById("idZIK")
-
-          // Créer la musique uniquement si elle n'existe pas
-          if (!audio) {
-            let oAudio = $('<audio loop id="idZIK"><source src="zikFond.mp3" type="audio/mpeg"></audio>')
-            $('body').append(oAudio)
-            audio = document.getElementById("idZIK")
-            audio.play()
-          }
-
-          // Créer le bouton s'il n'existe pas
-          if ($('#idBTzik').length === 0) {
-            let oBT = $('<button type="button" id="idBTzik">Pause</button>')
-
-            oBT.css({
-              position: 'fixed',
-              top: '10px',
-              left: '10px',
-              zIndex: 10001,
-              padding: '8px 14px',
-              cursor: 'pointer'
-            })
-
-            $('body').append(oBT)
-          }
-
-          $('#idBTzik').off('click').on('click', FpauseZIK)
         }
 
-        let FpauseZIK = function () {
+        $('#idBTzik').remove()
+        let oBT = $('<button id="idBTzik">Pause</button>')
+        $('body').prepend(oBT)
+        oBT.on('click', FpauseZIK)
+      }
 
-          let audio = document.getElementById("idZIK")
+      let FpauseZIK = function () {
+        let audio = document.getElementById("idZIK")
+        if (audio) audio.pause()
 
-          if (audio) {
-            audio.pause()
+        $("#idBTzik").text("Continuer")
+        $("#idBTzik").off("click").on("click", FcontinueZIK)
+      }
+
+      let FcontinueZIK = function () {
+        let audio = document.getElementById("idZIK")
+        if (audio) audio.play()
+
+        $("#idBTzik").text("Pause")
+        $("#idBTzik").off("click").on("click", FpauseZIK)
+      }
+
+      let FstopZIK = function () {
+        $("#idBTzik").remove()
+        $("#idZIK").remove()
+      }
+
+      // Scène 1
+      let Fscene1 = function () {
+        Fstop()
+        FstopZIK()
+
+        var shtml = '<div>'
+        shtml += 'Fraîchement arrivés au sommet du K2 (8 611 m), nos alpinistes savourent brièvement leur victoire avant d’être rattrapés par le froid extrême, le manque d’oxygène et le danger de la descente. Les quatre amis doivent décider s’ils descendent immédiatement pour éviter la tempête ou s’ils continuent à admirer le paysage.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image1.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Commencer à descendre': function () {
+            $(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove()
+          },
+          'Continuer à admirer le paysage': function () {
+            $(this).on('dialogclose', Fscene22).dialog('close').dialog('destroy').remove()
           }
-
-          $("#idBTzik").text("Continue")
-          $("#idBTzik").off("click").on("click", FcontinueZIK)
         }
 
-        let FcontinueZIK = function () {
-
-          let audio = document.getElementById("idZIK")
-
-          if (audio) {
-            audio.play()
-          }
-
-          $("#idBTzik").text("Pause")
-          $("#idBTzik").off("click").on("click", FpauseZIK)
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
         }
 
-        let FstopZIK = function () {
+        $(shtml).dialog(oOption)
+      }
 
-          let audio = document.getElementById("idZIK")
+      // Scène 2
+      let Fscene2 = function () {
+        Fstop()
+        FplayZIK()
+        Fplay('vent.mp3')
 
-          if (audio) {
-            audio.pause()
-            audio.currentTime = 0
-            audio.remove()
+        var shtml = '<div>'
+        shtml += 'Chaque barreau d’aluminium grince sous votre poids au-dessus du vide, mais les échelles tiennent. Vous atteignez l’autre bord, les mains engourdies par l’adrénaline. La pente plonge désormais à la verticale. Vous installez votre corde pour descendre en rappel le long d’une paroi vertigineuse. À mi-course, le couloir se divise : d’un côté, un manteau de neige poudreuse épaisse ; de l’autre, une saillie de rochers noirs exposés au vent. La nuit commence à étirer ses ombres sur la paroi.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image2.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Continuer à descendre': function () {
+            $(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()
+          },
+          'Rester ici': function () {
+            $(this).on('dialogclose', Fscene23).dialog('close').dialog('destroy').remove()
           }
-
-          $("#idBTzik").remove()
         }
 
-        // Debut de Fscene3.
-        let Fscene3 = function () { // début Fscene3
-          // Stopper le son
-          Fstop()
+        oOption = {
+          buttons: oBouton,
+          title: 'Action !',
+          width: jsWidth,
+          show: {effect: 'blind'}
+        }
 
-          var shtml = '<div>'
-          shtml += 'La neige poudreuse amortit chacun de vos pas et retient votre progression. Vous touchez enfin le fond du couloir, mais le froid vient de franchir un seuil critique.Vos doigts n\'ont plus aucune sensibilité. Vos lèvres gercent et saignent. À quelques mètres sur votre flanc, une cavite sombre s\'enfonce dans la paroi rocheuse : une grotte naturelle, à l\'abri du vent.L\'endroit est lugubre, presque oppressant, mais rester dehors vous vide de votre chaleur vitale à chaque seconde.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image3.jpg"></center>'
-          shtml += '</div>'
+        $(shtml).dialog(oOption)
+      }
 
-          oBouton = {
-            'Continuer et passé le pont': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()},
-            'S\'arrêter dans la grotte': function () {$(this).on('dialogclose', Fscene24).dialog('close').dialog('destroy').remove()}
+      // Scène 3
+      let Fscene3 = function () {
+        Fstop()
+        Fplay('neige.mp3')
+
+        var shtml = '<div>'
+        shtml += 'La neige poudreuse amortit chacun de vos pas et retient votre progression. Vous touchez enfin le fond du couloir, mais le froid vient de franchir un seuil critique. Vos doigts n’ont plus aucune sensibilité. À quelques mètres sur votre flanc, une cavité sombre s’enfonce dans la paroi rocheuse : une grotte naturelle, à l’abri du vent. L’endroit est lugubre, presque oppressant, mais rester dehors vous fait perdre de la chaleur.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image3.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Continuer sur le sentier': function () {
+            $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()
+          },
+          'S’arrêter dans la grotte': function () {
+            $(this).on('dialogclose', Fscene24).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 4
+      let Fscene4 = function () {
+        Fstop()
+        Fplay('grondement.mp3')
+
+        var shtml = '<div>'
+        shtml += 'La tempête de neige redouble d’intensité et la nuit est désormais totale sur le massif. Au bord d’un précipice vertigineux, vos quatre lampes torches éclairent deux passages pour entamer la descente. Des bruits de craquements non naturels résonnent juste derrière vous dans l’obscurité, vous pressant de fuir.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image4.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Prendre le sentier de glace': function () {
+            $(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()
+          },
+          'Traverser le vieux pont': function () {
+            $(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          $(shtml).dialog(oOption)
-        }// fin Fscene3
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
 
-        // Fscene2
-        let Fscene2 = function () { // Début Fscene2
-          // Stopper précedents sons
-          Fstop()
-          // Jouer musique de fond
-          FplayZIK()
-          // Jouer le bruitage
-          Fplay('wind.mp3')
+        $(shtml).dialog(oOption)
+      }
 
-          let shtml = '<div>'
-          shtml += 'Chaque barreau d\'aluminium grince sous votre poids au-dessus du vide, mais les échelles tiennent. Vous atteignez l\'autre bord, les mains engourdies par l\'adrénaline.La pente plonge désormais à la verticale. Vous installez votre corde pour descendre en rappel le long d\'une paroi vertigineuse. À mi-course, le couloir se divise : d\'un côté, un manteau de neige poudreuse épaisse ; de l\'autre, une saillie de rochers noirs exposés au vent.La nuit commence à étirer ses ombres sur la paroi.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image2.jpg"></center>'
-          shtml += '</div>'
+      // Scène 5
+      let Fscene5 = function () {
+        Fstop()
+        Fplay('pas.mp3')
 
-          oBouton = {
-            // Bouton recommence
-            'Continuer à descendre': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()},
-            'Rester ici': function () {$(this).on('dialogclose', Fscene23).dialog('close').dialog('destroy').remove()}
+        var shtml = '<div>'
+        shtml += 'Vous avancez en file indienne sur le sentier verglacé, collés à la paroi rocheuse tandis que le blizzard fouette vos visages. Soudain, le chemin se divise : une crevasse sombre s’enfonce sous la montagne, tandis qu’une vire étroite continue à flanc de falaise. Une ombre massive semble vous observer depuis la crête au-dessus.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image5.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Entrer dans la crevasse': function () {
+            $(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()
+          },
+          'Continuer sur la falaise': function () {
+            $(this).on('dialogclose', Fscene8).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          oOption = {
-            buttons: oBouton,
-            title: 'Action !',
-            width: jsWidth,
-            show: {effect: 'blind'}
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 6
+      let Fscene6 = function () {
+        Fstop()
+        Fplay('pont.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Les planches pourries du pont craquent sinistrement sous votre poids au-dessus du vide. Arrivés au milieu, un câble principal cède dans un claquement métallique sec, faisant basculer la structure. Vos lampes torches éclairent la rive opposée, mais une silhouette humaine immobile se tient à la sortie du pont.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image6.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Rejoindre la rive opposée': function () {
+            $(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove()
+          },
+          'Sauter vers la plateforme': function () {
+            $(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          $(shtml).dialog(oOption)
-        } // fin Fscene2
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
 
-        // Debut de Fscene1
-        let Fscene1 = function () { // début Fscene1
-          // Stopper le son
-          Fstop()
-          FstopZIK()
+        $(shtml).dialog(oOption)
+      }      // Scène 7
+      let Fscene7 = function () {
+        Fstop()
+        Fplay('grotte.mp3')
 
-          var shtml = '<div>'
-          shtml += 'Fraîchement arrivé au sommet du K2 (8 611 m), nos alpinistes savourent brièvement leur victoire avant d\'être rattrapé par le froid extrême, le manque d\'oxygène et le danger mortel de la descente. Nos 4 amis n\'arrive pas à se décider s\'ils doivent descendre immédiatement pour esquiver la tempête ou continuer à admirer le paysage.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image1.jpg"></center>'
-          shtml += '</div>'
+        var shtml = '<div>'
+        shtml += 'La grotte vous abrite du vent, mais un grondement sourd fait vibrer la roche : l’entrée s’effondre derrière vous, bloquant tout retour. Dans le silence oppressant, vos faisceaux lumineux révèlent deux boyaux. Une odeur de métal rouillé flotte dans l’air glacial.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image7.jpg"></center>'
+        shtml += '</div>'
 
-          oBouton = {
-            'Commencer à descendre': function () {$(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove()},
-            'Continuer à admirer le paysage': function () {$(this).on('dialogclose', Fscene22).dialog('close').dialog('destroy').remove()}
+        oBouton = {
+          'Prendre le conduit naturel': function () {
+            $(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove()
+          },
+          'Forcer la porte de la mine': function () {
+            $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 8
+      let Fscene8 = function () {
+        Fstop()
+        Fplay('sifflement.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Un brouillard épais et glacial enveloppe la falaise, réduisant votre visibilité à moins d’un mètre. Vous marchez à l’aveugle, guidés uniquement par le bruit du vent qui hurle. Deux formes se dessinent dans la brume : un escalier taillé dans la roche et un passage en pente douce.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image8.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Descendre les escaliers': function () {
+            $(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()
+          },
+          'Suivre la pente douce': function () {
+            $(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove()
           }
+        }
 
-          $(shtml).dialog(oOption)
-        }// fin Fscene1
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
 
-        // Scene 1 = Depart
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 9
+      let Fscene9 = function () {
+        Fstop()
+        Fplay('chalet.mp3')
+
+        var shtml = '<div>'
+        shtml += 'La silhouette s’est volatilisée dans la tempête, laissant place à un vieux chalet en bois délabré aux fenêtres barricadées. La porte est entrouverte et une faible lueur rougeâtre filtre de l’intérieur, mais des traces de pas géantes entourent le perron. Le froid devient dangereux pour l’un de vos amis.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image9.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Entrer dans le chalet': function () {
+            $(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove()
+          },
+          'Traverser la forêt': function () {
+            $(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 10
+      let Fscene10 = function () {
+        Fstop()
+        Fplay('mecanique.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Votre saut désespéré vous fait atterrir dans la neige profonde, juste devant la station abandonnée d’un vieux téléphérique de fret. Les câbles pendent dans le vide, mais une échelle de maintenance métallique plonge directement vers le bas de la vallée. C’est une descente vertigineuse mais rapide.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image10.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Descendre par l’échelle': function () {
+            $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove()
+          },
+          'Fouiller la station': function () {
+            $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 11
+      let Fscene11 = function () {
+        Fstop()
+        Fplay('eboulement.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Le conduit ou la pente douce vous mène dans un dédale de parois glacées identiques où vos boussoles s’affolent. Après vingt minutes d’errance dans le noir, le sol cède sous vos pieds et vous glissez sur une pente neigeuse avant de vous écraser sur un replat familier. Horreur : vous avez tourné en rond et revenez sur la corniche.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image11.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Reprendre la crevasse': function () {
+            $(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()
+          },
+          'Prendre les escaliers': function () {
+            $(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 12
+      let Fscene12 = function () {
+        Fstop()
+        Fplay('mine.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous pénétrez dans une ancienne mine désaffectée aux étais en bois pourris. Des wagonnets renversés barrent la route et des inscriptions gravées à la hâte sur les murs ordonnent de « NE PAS FAIRE DE BRUIT ». Au croisement suivant, deux tunnels s’offrent à vous.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image12.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Suivre les rails rouillés': function () {
+            $(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove()
+          },
+          'Prendre le tunnel avec le bruit d’eau': function () {
+            $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 13
+      let Fscene13 = function () {
+        Fstop()
+        Fplay('foret.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous atteignez enfin la limite des arbres, mais cette forêt de sapins morts est un véritable labyrinthe cauchemardesque. Des totems faits de branches et de vieux vêtements de randonneurs pendent aux arbres, grinçant au rythme du vent. Vous sentez que quelque chose vous encercle dans l’ombre.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image13.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Suivre le ruisseau gelé': function () {
+            $(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove()
+          },
+          'Courir vers la lumière': function () {
+            $(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }      // Scène 14
+      let Fscene14 = function () {
+        Fstop()
+        Fplay('grattement.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous entrez dans une pièce sombre qui ressemble à un ancien garde-manger. Une odeur désagréable de bois humide envahit l’endroit. Des outils de chasse rouillés pendent au plafond et un bruit de grattement lourd se fait entendre juste derrière la cloison. Une trappe au sol et un conduit d’aération sont vos seules issues discrètes.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image14.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Soulever la trappe': function () {
+            $(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove()
+          },
+          'Prendre le conduit d’aération': function () {
+            $(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 15
+      let Fscene15 = function () {
+        Fstop()
+        Fplay('barrage.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous débouchez au pied d’un vieux barrage hydroélectrique en béton fissuré, envahi par la glace et les ténèbres. Le grondement de l’eau glacée couvre vos pas, mais vos lampes torches n’ont presque plus de batterie. La vallée se trouve juste de l’autre côté de l’ouvrage.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image15.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Traverser le sommet du barrage': function () {
+            $(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove()
+          },
+          'Descendre par les escaliers': function () {
+            $(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 16
+      let Fscene16 = function () {
+        Fstop()
+        Fplay('tempete.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous apercevez enfin les lumières lointaines de la vallée tout en bas, mais l’air devient glacial et un hurlement inhumain déchire la nuit derrière vous. La créature a retrouvé votre trace. Il ne vous reste plus qu’à franchir une gorge étroite balayée par les rafales.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image16.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Longer la paroi rocheuse': function () {
+            $(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()
+          },
+          'Courir au centre de la gorge': function () {
+            $(this).on('dialogclose', Fscene19).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 17
+      let Fscene17 = function () {
+        Fstop()
+        Fplay('rails.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous atteignez une ancienne voie ferrée suspendue au-dessus d’un torrent déchaîné, dernière étape avant la route forestière. Les traverses en bois sont couvertes de givre et manquent par endroits. Une silhouette massive bondit sur les rails derrière vous, bloquant toute retraite.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image17.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Traverser le pont ferroviaire': function () {
+            $(this).on('dialogclose', Fscene20).dialog('close').dialog('destroy').remove()
+          },
+          'Descendre vers le torrent': function () {
+            $(this).on('dialogclose', Fscene19).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 18
+      let Fscene18 = function () {
+        Fstop()
+        Fplay('grillage.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous tombez nez à nez avec un haut grillage surmonté de barbelés qui délimite la zone interdite au pied de la montagne. La route goudronnée est juste derrière, à moins de dix mètres, mais le portail principal est cadenassé. Des pas lourds écrasent la neige derrière vous.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image18.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Franchir le grillage': function () {
+            $(this).on('dialogclose', Fscene20).dialog('close').dialog('destroy').remove()
+          },
+          'Chercher un passage dans la clôture': function () {
+            $(this).on('dialogclose', Fscene21).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 19 : Game Over
+      let Fscene19 = function () {
+        Fstop()
+        FstopZIK()
+        Fplay('gameover.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Votre dernière erreur vous est fatale : piégés dans le froid ou rattrapés par l’horreur qui hante ce massif, vous n’atteindrez jamais la vallée. Vos faisceaux lumineux roulent dans la neige avant de s’éteindre un à un, laissant la montagne reprendre ses droits dans un silence glacial.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image19.jpg"></center>'
+        shtml += '<h3>GAME OVER</h3>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Recommencer depuis le début': function () {
+            $(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove()
+          },
+          'Recommencer depuis la forêt': function () {
+            $(this).on('dialogclose', function () {
+              FplayZIK()
+              Fscene13()
+            }).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain - GAME OVER',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 20 : Victoire 1
+      let Fscene20 = function () {
+        Fstop()
+        FstopZIK()
+        Fplay('victoire1.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous franchissez les derniers mètres à bout de souffle et tombez à genoux sur le bitume froid de la route nationale. Au loin, les gyrophares bleus et rouges d’une patrouille de secours déchirent la nuit alors que les premières lueurs de l’aube percent derrière les sommets. Vous êtes tous les quatre en vie, mais traumatisés à jamais.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image20.jpg"></center>'
+        shtml += '<h3>FÉLICITATIONS ! FIN 1 : L’AUBE SUR L’ASPHALTE</h3>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Terminer l’aventure': function () {
+            $(this).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain - Victoire',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 21 : Victoire 2
+      let Fscene21 = function () {
+        Fstop()
+        FstopZIK()
+        Fplay('victoire2.mp3')
+
+        var shtml = '<div>'
+        shtml += 'En longeant la clôture, vous trouvez un poste de garde forestier encore alimenté en électricité et déclenchez l’alarme d’urgence. Quinze minutes plus tard, le vrombissement salvateur d’un hélicoptère de sauvetage résonne au-dessus de vos têtes, son projecteur vous arrachant enfin aux ténèbres de la montagne maudite.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image21.jpg"></center>'
+        shtml += '<h3>FÉLICITATIONS ! FIN 2 : EXTRACTION D’URGENCE</h3>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Terminer l’aventure': function () {
+            $(this).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain - Victoire parfaite',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }     
+       // Scène 22
+      let Fscene22 = function () {
+        Fstop()
+        Fplay('tempete2.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous décidez de profiter encore quelques instants du paysage. Mais soudain, le vent se lève brutalement et une épaisse tempête de neige envahit le sommet. Votre visibilité diminue rapidement. En regardant autour de vous, vous apercevez deux chemins pour commencer la descente. Vos amis comprennent qu’il faut agir rapidement.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image22.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Rejoindre les échelles': function () {
+            $(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove()
+          },
+          'Suivre le chemin rocheux': function () {
+            $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 23
+      let Fscene23 = function () {
+        Fstop()
+        Fplay('corde.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous décidez de faire une pause sur la paroi rocheuse. Le vent devient de plus en plus violent et la température continue de chuter. Après quelques minutes, l’un de vos amis remarque que la corde installée pour la descente commence à se détacher. Vous devez rapidement choisir une solution pour continuer votre progression.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image23.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Reprendre la descente': function () {
+            $(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()
+          },
+          'Chercher un autre passage': function () {
+            $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 24
+      let Fscene24 = function () {
+        Fstop()
+        Fplay('souterrain.mp3')
+
+        var shtml = '<div>'
+        shtml += 'Vous décidez finalement de vous arrêter dans la grotte pour échapper au vent glacial. Après quelques minutes, vos lampes éclairent des traces étranges sur les parois. En avançant un peu plus loin, vous découvrez une ancienne ouverture qui semble mener vers une mine abandonnée. Derrière vous, l’entrée de la grotte commence à être recouverte par la neige. Vous devez choisir votre prochaine direction.'
+        shtml += '<hr/>'
+        shtml += '<center><img src="image24.jpg"></center>'
+        shtml += '</div>'
+
+        oBouton = {
+          'Explorer le passage souterrain': function () {
+            $(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove()
+          },
+          'Quitter la grotte': function () {
+            $(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()
+          }
+        }
+
+        oOption = {
+          width: jsWidth,
+          buttons: oBouton,
+          title: 'Death Mountain',
+          show: {effect: 'blind'}
+        }
+
+        $(shtml).dialog(oOption)
+      }
+
+      // Scène 1 = Départ
+      Fscene1()
+
+      // Bouton Recommencer visible pendant toutes les scènes
+      let oBTRecommencer = $('<button id="idBTrecommencer">Recommencer</button>')
+
+      oBTRecommencer.css({
+        position: 'fixed',
+        top: '10px',
+        right: '10px',
+        zIndex: 10000,
+        padding: '8px 14px',
+        cursor: 'pointer'
+      })
+
+      $('body').append(oBTRecommencer)
+
+      oBTRecommencer.on('click', function () {
+        $('.ui-dialog-content').each(function () {
+          $(this).dialog('destroy').remove()
+        })
+
+        Fstop()
+        FstopZIK()
         Fscene1()
+      })
 
-        // Debut de Fscene4.
-        let Fscene4 = function () { // début Fscene4
-          // Stopper le son
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'La tempête de neige redouble d\'intensité et la nuit est désormais totale sur le massif. Au bord d\'un précipice vertigineux, vos quatre lampes torches éclairent deux uniques passages pour entamer la descente. Des bruits de craquements non naturels résonnent juste derrière vous dans l\'obscurité, vous pressant de fuir.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image4.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Prendre le sentier de glace': function () {$(this).on('dialogclose', Fscene5).dialog('close').dialog('destroy').remove()},
-            'Traverser le vieux pont': function () {$(this).on('dialogclose', Fscene6).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene4
-
-        // Debut de Fscene5.
-        let Fscene5 = function () { // début Fscene5
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous avancez en file indienne sur le sentier verglacé, collés à la paroi rocheuse tandis que le blizzard fouette vos visages. Soudain, le chemin se divise : une crevasse sombre s\'enfonce sous la montagne, tandis qu\'une vire étroite continue à flanc de falaise. Une ombre massive semble vous observer depuis la crête au-dessus.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image5.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Entrer dans la crevasse': function () {$(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()},
-            'Continuer sur la falaise': function () {$(this).on('dialogclose', Fscene8).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene5
-        // Debut de Fscene6.
-        let Fscene6 = function () { // début Fscene6
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Les planches pourries du pont craquent sinistrement sous votre poids au-dessus du vide abyssal. Arrivés au milieu, un câble principal cède dans un claquement métallique sec, faisant basculer la structure. Vos lampes torches éclairent la rive opposée, mais une silhouette humaine immobile se tient à la sortie du pont.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image6.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Rejoindre la rive opposée': function () {$(this).on('dialogclose', Fscene9).dialog('close').dialog('destroy').remove()},
-            'Sauter vers la plateforme': function () {$(this).on('dialogclose', Fscene10).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene6
-
-        // Debut de Fscene7.
-        let Fscene7 = function () { // début Fscene7
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'La grotte vous abrite du vent, mais un grondement sourd fait vibrer la roche : l\'entrée s\'effondre derrière vous, bloquant tout retour. Dans le silence oppressant, vos faisceaux lumineux révèlent deux boyaux. Une odeur de métal rouillé et de sang frais flotte dans l\'air glacial.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image7.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Prendre le conduit naturel': function () {$(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove()},
-            'Forcer la porte de la mine': function () {$(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene7
-
-        // Debut de Fscene8.
-        let Fscene8 = function () { // début Fscene8
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Un brouillard épais et glacial enveloppe la falaise, réduisant votre visibilité à moins d\'un mètre. Vous marchez à l\'aveugle, guidés uniquement par le bruit du vent qui hurle comme une bête blessée. Deux formes se dessinent dans la brume : un escalier taillé dans la roche et un passage en pente douce.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image8.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Descendre les escaliers': function () {$(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()},
-            'Suivre la pente douce': function () {$(this).on('dialogclose', Fscene11).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene8
-
-        // Debut de Fscene9.
-        let Fscene9 = function () { // début Fscene9
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'La silhouette s\'est volatilisée dans la tempête, laissant place à un vieux chalet en bois délabré aux fenêtres barricadées. La porte est entrouverte et une faible lueur rougeâtre filtre de l\'intérieur, mais des traces de pas géantes et griffues entourent le perron. Le froid devient mortel pour l\'un de vos amis.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image9.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Entrer dans le chalet': function () {$(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove()},
-            'Traverser la forêt': function () {$(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene9
-
-        // Debut de Fscene10.
-        let Fscene10 = function () { // début Fscene10
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Votre saut désespéré vous fait atterrir dans la neige profonde, juste devant la station abandonnée d\'un vieux téléphérique de fret. Les câbles pendent dans le vide, mais une échelle de maintenance métallique plonge directement vers le bas de la vallée. C\'est une descente vertigineuse mais ultra-rapide.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image10.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Descendre par l\'échelle': function () {$(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove()},
-            'Fouiller la station': function () {$(this).on('dialogclose', Fscene12).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene10
-
-        // Debut de Fscene11.
-        let Fscene11 = function () { // début Fscene11
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Le conduit ou la pente douce vous mène dans un dédale de parois glacées identiques où vos boussoles s\'affolent. Après vingt minutes d\'errance dans le noir, le sol cède sous vos pieds et vous glissez sur une pente neigeuse avant de vous écraser sur un replat familier. Horreur : vous avez tourné en rond et revenez sur la corniche.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image11.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Reprendre la crevasse': function () {$(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()},
-            'Prendre les escaliers': function () {$(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene11
-
-        // Debut de Fscene12.
-        let Fscene12 = function () { // début Fscene12
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Vous pénétrez dans une ancienne mine désaffectée aux étais en bois pourris. Des wagonnets renversés barrent la route et des inscriptions gravées à la hâte sur les murs ordonnent de « NE PAS FAIRE DE BRUIT ». Au croisement suivant, deux tunnels s\'offrent à vous.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image12.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Suivre les rails rouillés': function () {$(this).on('dialogclose', Fscene14).dialog('close').dialog('destroy').remove()},
-            'Prendre le tunnel avec le bruit d\'eau': function () {$(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene12
-
-        // Debut de Fscene13.
-        let Fscene13 = function () { // début Fscene13
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous atteignez enfin la limite des arbres, mais cette forêt de sapins morts est un véritable labyrinthe cauchemardesque. Des totems faits de branches et de vieux vêtements de randonneurs pendent aux arbres, grinçant au rythme du vent. Vous sentez que quelque chose vous encercle dans l\'ombre.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image13.jpg"></center>'
-          shtml += '</div>'
-          oBouton = {
-            'Suivre le ruisseau gelé': function () {$(this).on('dialogclose', Fscene15).dialog('close').dialog('destroy').remove()},
-            'Courir vers la lumière': function () {$(this).on('dialogclose', Fscene16).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene13
-
-        // Debut de Fscene14.
-        let Fscene14 = function () { // début Fscene14
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Vous entrez dans une pièce sombre qui ressemble à un ancien garde-manger. Une odeur désagréable de bois humide envahit l\'endroit. Des outils de chasse rouillés pendent au plafond et un bruit de grattement lourd se fait entendre juste derrière la cloison. Une trappe au sol et un conduit d\'aération sont vos seules issues discrètes.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image14.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Soulever la trappe': function () {$(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove()},
-            'Prendre le conduit d\'aération': function () {$(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene14
-
-        // Debut de Fscene15.
-        let Fscene15 = function () { // début Fscene15
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous débouchez au pied d\'un vieux barrage hydroélectrique en béton fissuré, envahi par la glace et les ténèbres. Le grondement de l\'eau glacée couvre vos pas, mais vos lampes torches n\'ont presque plus de batterie. La vallée se trouve juste de l\'autre côté de l\'ouvrage.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image15.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Traverser le sommet du barrage': function () {$(this).on('dialogclose', Fscene17).dialog('close').dialog('destroy').remove()},
-            'Descendre par les escaliers': function () {$(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene15
-
-        // Debut de Fscene16.
-        let Fscene16 = function () { // début Fscene16
-          Fstop()
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous apercevez enfin les lumières lointaines de la vallée tout en bas, mais l\'air devient glacial et un hurlement inhumain déchire la nuit derrière vous. La créature a retrouvé votre trace. Il ne vous reste plus qu\'à franchir une gorge étroite balayée par les rafales.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image16.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Longer la paroi rocheuse': function () {$(this).on('dialogclose', Fscene18).dialog('close').dialog('destroy').remove()},
-            'Courir au centre de la gorge': function () {$(this).on('dialogclose', Fscene19).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene16
-
-        // Debut de Fscene17.
-        let Fscene17 = function () { // début Fscene17
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Vous atteignez une ancienne voie ferrée suspendue au-dessus d\'un torrent déchaîné, dernière étape avant la route forestière. Les traverses en bois sont couvertes de givre et manquent par endroits. Une silhouette massive bondit sur les rails derrière vous, bloquant toute retraite.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image17.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Traverser le pont ferroviaire': function () {$(this).on('dialogclose', Fscene20).dialog('close').dialog('destroy').remove()},
-            'Descendre vers le torrent': function () {$(this).on('dialogclose', Fscene19).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene17
-
-        // Debut de Fscene18.
-        let Fscene18 = function () { // début Fscene18
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Vous tombez nez à nez avec un haut grillage surmonté de barbelés qui délimite la zone interdite au pied de la montagne. La route goudronnée est juste derrière, à moins de dix mètres, mais le portail principal est cadenassé. Des pas lourds écrasent la neige derrière vous.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image18.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Franchir le grillage': function () {$(this).on('dialogclose', Fscene20).dialog('close').dialog('destroy').remove()},
-            'Chercher un passage dans la clôture': function () {$(this).on('dialogclose', Fscene21).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene18
-
-        // Debut de Fscene19.
-        let Fscene19 = function () { // début Fscene19
-          Fstop()
-          FstopZIK()
-
-          var shtml = '<div>'
-          shtml += 'Votre dernière erreur vous est fatale : piégés dans le froid ou rattrapés par l\'horreur qui hante ce massif, vous n\'atteindrez jamais la vallée. Vos faisceaux lumineux roulent dans la neige avant de s\'éteindre un à un, laissant la montagne reprendre ses droits dans un silence glacial.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image19.jpg"></center>'
-          shtml += '<h3>GAME OVER</h3>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Recommencer depuis le début': function () {$(this).on('dialogclose', Fscene1).dialog('close').dialog('destroy').remove()},
-            'Recommencer depuis la forêt': function () {$(this).on('dialogclose', Fscene13).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain - GAME OVER',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene19
-        // Debut de Fscene20.
-        let Fscene20 = function () { // début Fscene20
-          Fstop()
-          FstopZIK()
-
-          var shtml = '<div>'
-          shtml += 'Vous franchissez les derniers mètres à bout de souffle et tombez à genoux sur le bitume froid de la route nationale. Au loin, les gyrophares bleus et rouges d\'une patrouille de secours déchirent la nuit alors que les premières lueurs de l\'aube percent derrière les sommets. Vous êtes tous les quatre en vie, mais traumatisés à jamais.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image20.jpg"></center>'
-          shtml += '<h3>FÉLICITATIONS ! FIN 1 : L\'AUBE SUR L\'ASPHALTE</h3>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Terminer l\'aventure': function () {$(this).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain - Victoire',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene20
-
-        // Debut de Fscene21.
-        let Fscene21 = function () { // début Fscene21
-          Fstop()
-          FstopZIK()
-
-          var shtml = '<div>'
-          shtml += 'En longeant la clôture, vous trouvez un poste de garde forestier encore alimenté en électricité et déclenchez l\'alarme d\'urgence. Quinze minutes plus tard, le vrombissement salvateur d\'un hélicoptère de sauvetage résonne au-dessus de vos têtes, son projecteur vous arrachant enfin aux ténèbres de la montagne maudite.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image21.jpg"></center>'
-          shtml += '<h3>FÉLICITATIONS ! FIN 2 : EXTRACTION D\'URGENCE</h3>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Terminer l\'aventure': function () {$(this).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain - Victoire parfaite',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene21
-
-        // Debut de Fscene22.
-        let Fscene22 = function () { // début Fscene22
-          // Stopper le son
-          Fstop()
-          // Jouer le son
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous décidez de profiter encore quelques instants du paysage. Mais soudain, le vent se lève brutalement et une épaisse tempête de neige envahit le sommet. Votre visibilité diminue rapidement. En regardant autour de vous, vous apercevez deux chemins pour commencer la descente. Vos amis comprennent qu\'il faut agir rapidement.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image22.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Rejoindre les échelles': function () {$(this).on('dialogclose', Fscene2).dialog('close').dialog('destroy').remove()},
-            'Suivre le chemin rocheux': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene22
-
-        // Debut de Fscene23.
-        let Fscene23 = function () { // début Fscene23
-          // Stopper le son
-          Fstop()
-          // Jouer le son
-          Fplay('wind.mp3')
-
-          var shtml = '<div>'
-          shtml += 'Vous décidez de faire une pause sur la paroi rocheuse. Le vent devient de plus en plus violent et la température continue de chuter. Après quelques minutes, l\'un de vos amis remarque que la corde installée pour la descente commence à se détacher. Vous devez rapidement choisir une solution pour continuer votre progression.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image23.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Reprendre la descente': function () {$(this).on('dialogclose', Fscene3).dialog('close').dialog('destroy').remove()},
-            'Chercher un autre passage': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene23
-
-        // Debut de Fscene24.
-        let Fscene24 = function () { // début Fscene24
-          // Stopper le son
-          Fstop()
-
-          var shtml = '<div>'
-          shtml += 'Vous décidez finalement de vous arrêter dans la grotte pour échapper au vent glacial. Après quelques minutes, vos lampes éclairent des traces étranges sur les parois. En avançant un peu plus loin, vous découvrez une ancienne ouverture qui semble mener vers une mine abandonnée. Derrière vous, l\'entrée de la grotte commence à être recouverte par la neige. Vous devez choisir votre prochaine direction.'
-          shtml += '<hr/>'
-          shtml += '<center><img src="image24.jpg"></center>'
-          shtml += '</div>'
-
-          oBouton = {
-            'Explorer le passage souterrain': function () {$(this).on('dialogclose', Fscene7).dialog('close').dialog('destroy').remove()},
-            'Quitter la grotte': function () {$(this).on('dialogclose', Fscene4).dialog('close').dialog('destroy').remove()}
-          }
-
-          oOption = {
-            width: jsWidth,
-            buttons: oBouton,
-            title: 'Death Mountain',
-            show: {effect: 'blind'}
-          }
-
-          $(shtml).dialog(oOption)
-        }// fin Fscene24
-
-        // Bouton Recommencer visible pendant toutes les scènes
-        let oBTRecommencer = $('<button id="idBTrecommencer">Recommencer</button>')
-        oBTRecommencer.css({
-          position: 'fixed',
-          top: '10px',
-          right: '10px',
-          zIndex: 10000,
-          padding: '8px 14px',
-          cursor: 'pointer'
-        })
-        $('body').append(oBTRecommencer)
-
-        oBTRecommencer.on('click', function () {
-          $('.ui-dialog-content').each(function () {
-            $(this).dialog('destroy').remove()
-          })
-          Fstop()
-          FstopZIK()
-          Fscene1()
-        })
-
-      })// fin du JQuery
+    }) // fin du JQuery
   </script>
 </body>
 
